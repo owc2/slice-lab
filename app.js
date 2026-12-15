@@ -19,7 +19,9 @@ function reconstruct(image, n, views, span, iterations) {
   const detector = new Uint32Array(image.length*views)
   for (let a=0; a<views; a++) {
     const theta = a*span*Math.PI/(180*views)
-    const c = Math.cos(theta), s = Math.sin(theta)
+    // A tiny cos(π/2) error can send half-bin ties to different detectors.
+    const c = a*span === 90*views ? 0 : Math.cos(theta)
+    const s = Math.sin(theta)
     for (let k=0; k<image.length; k++) {
       const x = k%n-(n-1)/2, y = Math.floor(k/n)-(n-1)/2
       const bin = a*width+Math.round(x*c+y*s+(width-1)/2)
