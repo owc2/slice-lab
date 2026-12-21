@@ -10,17 +10,22 @@
 <body><main>
 <header>Computational imaging <span>● &nbsp; LOCAL ONLY</span></header>
 <h1>Slice Lab</h1>
-<p>Draw a cross-section and watch a virtual scanner reconstruct it from projections.</p>
+<p>Draw a cross-section and compare two reconstructions from the same projections. Lower RMSE means a closer match to the source.</p>
 <nav>
 <label>Views <output id="v"></output><input id="views" type="range" min="2" max="90" value="28"></label>
 <label>Angular span <output id="a"></output><input id="angle" type="range" min="15" max="180" step="15" value="180"></label>
-<label>Iterations <output id="i"></output><input id="steps" type="range" min="1" max="12" value="4"></label>
+<label>Iterative passes <output id="i"></output><input id="steps" type="range" min="1" max="12" value="4"></label>
 </nav>
 <section>
 <figure><figcaption>01 / Source · paint here</figcaption><canvas id="source" style="touch-action:none;cursor:crosshair"></canvas></figure>
 <figure><figcaption>02 / Sinogram</figcaption><canvas id="scan"></canvas></figure>
-<figure><figcaption>03 / Recovered</figcaption><canvas id="result"></canvas></figure>
+<figure><figcaption>03 / Iterative</figcaption>
+<canvas id="result" aria-label="Iterative reconstruction"></canvas>
+<strong id="error"></strong><button id="save">Save iterative PNG ↓</button></figure>
+<figure><figcaption>04 / Filtered back-projection</figcaption>
+<canvas id="filtered" aria-label="Filtered back-projection"></canvas>
+<strong id="filteredError"></strong><button id="saveFiltered">Save filtered PNG ↓</button></figure>
 </section>
-<nav><button class="primary" id="brush">Brush · Add</button><button id="clear">Clear</button><button id="reset">Load phantom</button><button id="save">Save reconstruction ↓</button><strong id="error"></strong></nav>
-<small>Try reducing the angular span to 60° and look for streaks. Sinogram rows represent projection angles. Synthetic imaging demo only.</small>
+<nav><button class="primary" id="brush">Brush · Add</button><button id="clear">Clear</button><button id="reset">Load phantom</button></nav>
+<small>Try 90 views at 180°, then reduce the span to 60° and look for streaks. Each sinogram row represents one angle. Only the iterative method uses the pass count. Images clip to 0–1 for display. RMSE uses the raw results. Synthetic imaging demo only.</small>
 </main></body></html>

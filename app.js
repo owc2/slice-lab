@@ -11,6 +11,44 @@ function phantom(n) {
   })
 }
 
+function direction(a, views, span) {
+  const theta = a*span*Math.PI/(180*views)
+  // A tiny cos(π/2) error can send half-bin ties to different detectors.
+  return [a*span === 90*views ? 0 : Math.cos(theta), Math.sin(theta)]
+}
+
+function rmse(pixels, image) {
+  return Math.sqrt(pixels.reduce((sum,p,k)=>sum+(p-image[k])**2,0)/pixels.length)
+}
+
+// Unit-spaced Ram-Lak filter, with zero outside each projection.
+function filteredBackproject(data, width, n, span) {
+  const views = data.length/width
+  const step = span*Math.PI/(180*views)
+  const pixels = new Float64Array(n*n)
+  const filtered = new Float64Array(width)
+  const kernel = new Float64Array(width)
+  kernel[0] = .25
+  for (let d=1; d<width; d+=2) kernel[d] = -1/(Math.PI*d)**2
+  for (let a=0; a<views; a++) {
+    const row = data.subarray(a*width,(a+1)*width)
+    for (let i=0; i<width; i++) {
+      let sum = 0
+      for (let j=0; j<width; j++) sum += row[j]*kernel[Math.abs(i-j)]
+      filtered[i] = sum
+    }
+    // Linearly interpolate between detector centers, then integrate over angles.
+    const [c,s] = direction(a,views,span)
+    for (let k=0; k<pixels.length; k++) {
+      const x = k%n-(n-1)/2, y = Math.floor(k/n)-(n-1)/2
+      const t = x*c+y*s+(width-1)/2
+      const i = Math.floor(t), f = t-i
+      pixels[k] += step*((1-f)*filtered[i]+f*filtered[i+1])
+    }
+  }
+  return pixels
+}
+
 // Store one detector index per pixel per view, avoiding a dense system matrix.
 function reconstruct(image, n, views, span, iterations) {
   const width = Math.ceil(n*Math.SQRT2)+1
@@ -18,10 +56,7 @@ function reconstruct(image, n, views, span, iterations) {
   const count = new Uint32Array(data.length)
   const detector = new Uint32Array(image.length*views)
   for (let a=0; a<views; a++) {
-    const theta = a*span*Math.PI/(180*views)
-    // A tiny cos(π/2) error can send half-bin ties to different detectors.
-    const c = a*span === 90*views ? 0 : Math.cos(theta)
-    const s = Math.sin(theta)
+    const [c,s] = direction(a,views,span)
     for (let k=0; k<image.length; k++) {
       const x = k%n-(n-1)/2, y = Math.floor(k/n)-(n-1)/2
       const bin = a*width+Math.round(x*c+y*s+(width-1)/2)
@@ -45,11 +80,10 @@ function reconstruct(image, n, views, span, iterations) {
       }
     }
   }
-  const mse = pixels.reduce((sum,p,k)=>sum+(p-image[k])**2,0)/pixels.length
-  return {pixels,data,width,rmse:Math.sqrt(mse)}
+  return {pixels,data,width,rmse:rmse(pixels,image)}
 }
 
-if (typeof module !== 'undefined') module.exports = {phantom,reconstruct}
+if (typeof module !== 'undefined') module.exports = {phantom,reconstruct,filteredBackproject,rmse}
 else {
   const $ = id => document.getElementById(id)
   const n = 96, source = $('source')
@@ -61,7 +95,7 @@ else {
     const ctx = canvas.getContext('2d')
     const frame = ctx.createImageData(width, canvas.height)
     values.forEach((v,k)=>{
-      const t = Math.min(1,v/scale)
+      const t = Math.max(0,Math.min(1,v/scale))
       frame.data.set([8+247*t*t,14+239*t,22+215*Math.sqrt(t),255],4*k)
     })
     ctx.putImageData(frame,0,0)
@@ -73,9 +107,12 @@ else {
     $('a').value = span+'°'
     $('i').value = steps
     const r = reconstruct(image,n,views,span,steps)
+    const filtered = filteredBackproject(r.data,r.width,n,span)
     paint(source,image,n)
     paint($('scan'),r.data,r.width,Math.max(1,...r.data))
     paint($('result'),r.pixels,n)
+    paint($('filtered'),filtered,n)
+    $('filteredError').textContent = 'RMSE '+rmse(filtered,image).toFixed(4)
     $('error').textContent = 'RMSE '+r.rmse.toFixed(4)
   }
   function update() {
@@ -96,11 +133,14 @@ else {
   $('brush').onclick = () => { ink=1-ink; $('brush').textContent='Brush · '+(ink?'Add':'Erase') }
   $('reset').onclick = () => { image=phantom(n); update() }
   $('clear').onclick = () => { image.fill(0); update() }
-  $('save').onclick = () => {
+  function save(id,name) {
+    if (scheduled) render()
     const link = document.createElement('a')
-    link.download='slice.png'
-    link.href=$('result').toDataURL()
+    link.download=name
+    link.href=$(id).toDataURL()
     link.click()
   }
+  $('save').onclick = () => save('result','slice.png')
+  $('saveFiltered').onclick = () => save('filtered','slice-filtered.png')
   render()
 }
