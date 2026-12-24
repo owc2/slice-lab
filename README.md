@@ -10,7 +10,13 @@ Download the repository, extract it and open `index.html` in a modern browser. E
 
 Start with two views at 180°. Several different images can have identical horizontal and vertical sums. Add views, then cut the angular span and compare the root mean square error (RMSE) against the known source. Drag to edit the source or switch to the eraser.
 
-For a side-by-side comparison, load the phantom, choose 90 views over 180° and set four iterative passes. Expect RMSE near 0.0330 for the iterative image and 0.0846 for filtered back-projection. Drop to 28 views and compare the streaks. Changing the pass count affects only the iterative image. Each result has its own PNG download.
+For a side-by-side comparison, load the phantom, turn noise off, choose 90 views over 180° and set four iterative passes. Expect RMSE near 0.0330 for the iterative image and 0.0846 for filtered back-projection. Drop to 28 views and compare the streaks. Changing the pass count affects only the iterative image. Each result has its own PNG download.
+
+## When do extra passes help?
+
+Load the phantom, keep 90 views at 180° and set **Noise σ** to 2%. Compare four passes with twelve on sample 1. The iterative RMSE rises from about 0.0712 to 0.0847 as the solver fits more noise. The filtered image stays at about 0.1030. With noise off, the iterative error falls from 0.0330 to 0.0177 over the same change. These values apply to this example.
+
+**New noise sample** changes the random draw. **Load phantom** restores sample 1 while keeping the sliders. The same geometry and sample number reproduce the same noise pattern, so adjusting the pass count leaves the measurements unchanged.
 
 ## Model
 
@@ -20,7 +26,7 @@ Filtered back-projection uses the same detector sums. It convolves each row with
 
 Both reconstructions use the same 0–1 display scale. PNGs use the displayed colors. RMSE includes negative values and values above one before display clipping.
 
-The display stretches the sinogram to a square. The simulation uses parallel rays, without attenuation physics or measurement noise. It is for teaching only.
+The display stretches the sinogram to a square. The simulation adds optional seeded Gaussian noise to detector sums before either reconstruction. Its standard deviation is a percentage of the largest clean detector sum. A blank source therefore stays blank. Signed readings are retained for computation and negative readings appear dark in the sinogram. This simplified parallel-ray model omits attenuation physics and photon counting. It is for teaching only.
 
 ## Tests
 

@@ -49,8 +49,25 @@ function filteredBackproject(data, width, n, span) {
   return pixels
 }
 
+// Reuse a seeded Gaussian sample across both methods and pass counts.
+function addNoise(data, percent, seed) {
+  const sigma = data.reduce((peak,v)=>Math.max(peak,v),0)*percent/100
+  if (!sigma) return
+  function uniform() {
+    seed = (Math.imul(1664525,seed)+1013904223) >>> 0
+    return (seed+.5)/4294967296
+  }
+  // Box-Muller gives two independent standard normal draws per pair.
+  for (let i=0; i<data.length; i+=2) {
+    const radius = sigma*Math.sqrt(-2*Math.log(uniform()))
+    const angle = 2*Math.PI*uniform()
+    data[i] += radius*Math.cos(angle)
+    if (i+1<data.length) data[i+1] += radius*Math.sin(angle)
+  }
+}
+
 // Store one detector index per pixel per view, avoiding a dense system matrix.
-function reconstruct(image, n, views, span, iterations) {
+function reconstruct(image, n, views, span, iterations, noisePercent=0, seed=1) {
   const width = Math.ceil(n*Math.SQRT2)+1
   const data = new Float64Array(width*views)
   const count = new Uint32Array(data.length)
@@ -65,6 +82,7 @@ function reconstruct(image, n, views, span, iterations) {
       count[bin]++
     }
   }
+  if (noisePercent) addNoise(data,noisePercent,seed)
   const pixels = new Float64Array(image.length)
   const residual = new Float64Array(width)
   // Parallel rays in a single view have disjoint pixel supports.
@@ -88,6 +106,7 @@ else {
   const $ = id => document.getElementById(id)
   const n = 96, source = $('source')
   let image = phantom(n), ink = 1, scheduled = false
+  let seed = 1
   function paint(canvas, values, width, scale=1) {
     canvas.width = width
     canvas.height = values.length/width
@@ -106,7 +125,12 @@ else {
     $('v').value = views
     $('a').value = span+'°'
     $('i').value = steps
-    const r = reconstruct(image,n,views,span,steps)
+    const noise = +$('noise').value
+    $('level').value = noise+'%'
+    $('noise').setAttribute('aria-valuetext',noise+' percent of peak projection')
+    $('resample').disabled = noise===0
+    $('sample').textContent = noise ? 'Sample '+seed : 'Noise off'
+    const r = reconstruct(image,n,views,span,steps,noise,seed)
     const filtered = filteredBackproject(r.data,r.width,n,span)
     paint(source,image,n)
     paint($('scan'),r.data,r.width,Math.max(1,...r.data))
@@ -131,7 +155,8 @@ else {
     update()
   }
   $('brush').onclick = () => { ink=1-ink; $('brush').textContent='Brush · '+(ink?'Add':'Erase') }
-  $('reset').onclick = () => { image=phantom(n); update() }
+  $('resample').onclick = () => { seed++; update() }
+  $('reset').onclick = () => { image=phantom(n); seed=1; update() }
   $('clear').onclick = () => { image.fill(0); update() }
   function save(id,name) {
     if (scheduled) render()
