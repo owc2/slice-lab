@@ -15,7 +15,9 @@
 <label>Views <output id="v"></output><input id="views" type="range" min="2" max="90" value="28"></label>
 <label>Angular span <output id="a"></output><input id="angle" type="range" min="15" max="180" step="15" value="180"></label>
 <label>Iterative passes <output id="i"></output><input id="steps" type="range" min="1" max="12" value="4"></label>
+<label>Noise σ <output id="level"></output><input id="noise" type="range" min="0" max="10" step="0.5" value="0" aria-describedby="noiseHelp"></label>
 </nav>
+<small id="noiseHelp">Noise is a percentage of the strongest clean projection. Both methods use the same sample.</small>
 <section>
 <figure><figcaption>01 / Source · paint here</figcaption><canvas id="source" style="touch-action:none;cursor:crosshair"></canvas></figure>
 <figure><figcaption>02 / Sinogram</figcaption><canvas id="scan"></canvas></figure>
@@ -26,6 +28,6 @@
 <canvas id="filtered" aria-label="Filtered back-projection"></canvas>
 <strong id="filteredError"></strong><button id="saveFiltered">Save filtered PNG ↓</button></figure>
 </section>
-<nav><button class="primary" id="brush">Brush · Add</button><button id="clear">Clear</button><button id="reset">Load phantom</button></nav>
+<nav><button class="primary" id="brush">Brush · Add</button><button id="clear">Clear</button><button id="reset">Load phantom</button><button id="resample" disabled>New noise sample</button><small role="status" id="sample"></small></nav>
 <small>Try 90 views at 180°, then reduce the span to 60° and look for streaks. Each sinogram row represents one angle. Only the iterative method uses the pass count. Images clip to 0–1 for display. RMSE uses the raw results. Synthetic imaging demo only.</small>
 </main></body></html>

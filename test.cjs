@@ -54,3 +54,28 @@ test('both methods use the same unmodified measurements on the demo',()=>{
   const sparse=reconstruct(x,96,28,180,1)
   assert.ok(rmse(filteredBackproject(sparse.data,sparse.width,96,180),x)>rmse(p,x))
 })
+
+test('noise is repeatable and independent of iterative passes',()=>{
+  const x=phantom(32), original=x.slice()
+  const run=(passes,noise,seed)=>reconstruct(x,32,20,180,passes,noise,seed)
+  const clean=run(2), noisy=run(2,3,7)
+  assert.deepEqual(run(2,0,8),clean)
+  assert.notDeepEqual(noisy.data,clean.data)
+  assert.deepEqual(noisy.data,run(7,3,7).data)
+  assert.notDeepEqual(noisy.data,run(2,3,8).data)
+  assert.deepEqual(x,original)
+  assert.ok(noisy.pixels.every(Number.isFinite))
+  assert.ok(filteredBackproject(noisy.data,noisy.width,32,180).every(Number.isFinite))
+})
+test('noise standard deviation follows the requested percentage of the clean peak',()=>{
+  const x=phantom(64)
+  const scan=noise=>reconstruct(x,64,90,180,1,noise,1).data
+  const clean=scan(0), low=scan(2), high=scan(4)
+  const scale=Math.max(...clean)*.02
+  const z=low.map((v,i)=>(v-clean[i])/scale)
+  const mean=z.reduce((a,b)=>a+b,0)/z.length
+  const rms=Math.sqrt(z.reduce((a,b)=>a+b*b,0)/z.length)
+  assert.ok(Math.abs(mean)<.05 && Math.abs(rms-1)<.05)
+  assert.ok(high.every((v,i)=>Math.abs(v-clean[i]-2*(low[i]-clean[i]))<1e-10))
+  assert.ok(reconstruct(new Float64Array(64),8,5,90,2,5).data.every(v=>v===0))
+})
