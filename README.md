@@ -16,6 +16,8 @@ For a side-by-side comparison, load the phantom, turn noise off, choose 90 views
 
 Load the phantom, keep 90 views at 180° and set **Noise σ** to 2%. Compare four passes with twelve on sample 1. The iterative RMSE rises from about 0.0712 to 0.0847 as the solver fits more noise. The filtered image stays at about 0.1030. With noise off, the iterative error falls from 0.0330 to 0.0177 over the same change. These values apply to this example.
 
+The **Iterative RMSE by pass** chart shows the error after each completed pass, measured against the known source. Shorter bars mean less error. The scale resets to the largest error shown each time, so compare numeric values across runs. After finding the lowest error, move the pass slider back to that pass to view or save its image. A real scan would need a separate reference to measure this error.
+
 **New noise sample** changes the random draw. **Load phantom** restores sample 1 while keeping the sliders. The same geometry and sample number reproduce the same noise pattern, so adjusting the pass count leaves the measurements unchanged.
 
 ## Model

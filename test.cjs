@@ -79,3 +79,16 @@ test('noise standard deviation follows the requested percentage of the clean pea
   assert.ok(high.every((v,i)=>Math.abs(v-clean[i]-2*(low[i]-clean[i]))<1e-10))
   assert.ok(reconstruct(new Float64Array(64),8,5,90,2,5).data.every(v=>v===0))
 })
+
+test('each recorded error matches a separate run on the same noisy data',()=>{
+  const x=phantom(32)
+  const scan=passes=>reconstruct(x,32,26,180,passes,2,17)
+  const r=scan(6)
+  assert.equal(r.passErrors.length,6)
+  r.passErrors.forEach((value,i)=>assert.equal(value,scan(i+1).rmse))
+  assert.equal(r.passErrors[5],r.rmse)
+})
+test('blank images have a flat zero error history',()=>{
+  const r=reconstruct(new Float64Array(64),8,5,90,4)
+  assert.deepEqual(r.passErrors,[0,0,0,0])
+})

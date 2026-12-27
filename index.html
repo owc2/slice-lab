@@ -29,5 +29,11 @@
 <strong id="filteredError"></strong><button id="saveFiltered">Save filtered PNG ↓</button></figure>
 </section>
 <nav><button class="primary" id="brush">Brush · Add</button><button id="clear">Clear</button><button id="reset">Load phantom</button><button id="resample" disabled>New noise sample</button><small role="status" id="sample"></small></nav>
+<figure class="progress">
+<figcaption id="progressTitle">Iterative RMSE by pass</figcaption>
+<strong id="best"></strong>
+<ol id="history" aria-labelledby="progressTitle"></ol>
+<small>Shorter bars mean less error. The longest bar shows the largest error in this run. Try 12 passes with 2% noise.</small>
+</figure>
 <small>Try 90 views at 180°, then reduce the span to 60° and look for streaks. Each sinogram row represents one angle. Only the iterative method uses the pass count. Images clip to 0–1 for display. RMSE uses the raw results. Synthetic imaging demo only.</small>
 </main></body></html>

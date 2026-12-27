@@ -84,6 +84,7 @@ function reconstruct(image, n, views, span, iterations, noisePercent=0, seed=1) 
   }
   if (noisePercent) addNoise(data,noisePercent,seed)
   const pixels = new Float64Array(image.length)
+  const passErrors = []
   const residual = new Float64Array(width)
   // Parallel rays in a single view have disjoint pixel supports.
   for (let pass=0; pass<iterations; pass++) {
@@ -97,8 +98,10 @@ function reconstruct(image, n, views, span, iterations, noisePercent=0, seed=1) 
         pixels[k] = Math.max(0,pixels[k]+.8*residual[bin-start]/count[bin])
       }
     }
+    passErrors.push(rmse(pixels,image))
   }
-  return {pixels,data,width,rmse:rmse(pixels,image)}
+  const error = passErrors.length ? passErrors[passErrors.length-1] : rmse(pixels,image)
+  return {pixels,data,width,rmse:error,passErrors}
 }
 
 if (typeof module !== 'undefined') module.exports = {phantom,reconstruct,filteredBackproject,rmse}
@@ -119,6 +122,24 @@ else {
     })
     ctx.putImageData(frame,0,0)
   }
+  function showErrors(errors) {
+    const low = Math.min(...errors), high = Math.max(...errors)
+    const best = errors.indexOf(low)+1
+    $('best').textContent = low===high && errors.length>1
+      ? 'All passes tied at '+low.toFixed(4)
+      : 'Lowest RMSE so far · '+low.toFixed(4)+' on pass '+best
+    const list = $('history')
+    list.textContent = ''
+    errors.forEach((error,i)=>{
+      const row = document.createElement('li')
+      const bar = document.createElement('i')
+      bar.setAttribute('aria-hidden','true')
+      bar.style.width = (high ? 100*error/high : 0)+'%'
+      if (error===low) row.className = 'lowest'
+      row.append('Pass '+(i+1),bar,error.toFixed(4))
+      list.append(row)
+    })
+  }
   function render() {
     scheduled = false
     const [views,span,steps] = ['views','angle','steps'].map(id=>+$(id).value)
@@ -138,6 +159,7 @@ else {
     paint($('filtered'),filtered,n)
     $('filteredError').textContent = 'RMSE '+rmse(filtered,image).toFixed(4)
     $('error').textContent = 'RMSE '+r.rmse.toFixed(4)
+    showErrors(r.passErrors)
   }
   function update() {
     if (!scheduled) requestAnimationFrame(render)
