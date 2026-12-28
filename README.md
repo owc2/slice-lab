@@ -10,6 +10,8 @@ Download the repository, extract it and open `index.html` in a modern browser. E
 
 Start with two views at 180°. Several different images can have identical horizontal and vertical sums. Add views, then cut the angular span and compare the root mean square error (RMSE) against the known source. Drag to edit the source or switch to the eraser.
 
+To paint with the keyboard, Tab to **Column** and **Row** under the source. Use the arrow keys to move the ring without painting. Positions run from 1 to 96 starting at the top left. Press Space or Enter on **Add here** to stamp the brush. Activate **Brush · Add** to switch to erase mode, then use **Erase here** at the same position to remove the mark. Both modes also work when dragging.
+
 For a side-by-side comparison, load the phantom, turn noise off, choose 90 views over 180° and set four iterative passes. Expect RMSE near 0.0330 for the iterative image and 0.0846 for filtered back-projection. Drop to 28 views and compare the streaks. Changing the pass count affects only the iterative image. Each result has its own PNG download.
 
 ## When do extra passes help?

@@ -19,7 +19,14 @@
 </nav>
 <small id="noiseHelp">Noise is a percentage of the strongest clean projection. Both methods use the same sample.</small>
 <section>
-<figure><figcaption>01 / Source · paint here</figcaption><canvas id="source" style="touch-action:none;cursor:crosshair"></canvas></figure>
+<figure><figcaption>01 / Source · paint here</figcaption><div class="surface"><canvas id="source" aria-label="Source image" style="touch-action:none;cursor:crosshair"></canvas>
+<i id="cursor" aria-hidden="true"></i></div>
+<div class="controls">
+<label>Column <output id="colValue"></output><input id="col" type="range" min="1" max="96" value="48" aria-label="Column from left"></label>
+<label>Row <output id="rowValue"></output><input id="row" type="range" min="1" max="96" value="48" aria-label="Row from top"></label>
+<button id="stamp" class="primary">Add here</button>
+<button id="brush">Brush · Add</button>
+</div></figure>
 <figure><figcaption>02 / Sinogram</figcaption><canvas id="scan"></canvas></figure>
 <figure><figcaption>03 / Iterative</figcaption>
 <canvas id="result" aria-label="Iterative reconstruction"></canvas>
@@ -28,7 +35,7 @@
 <canvas id="filtered" aria-label="Filtered back-projection"></canvas>
 <strong id="filteredError"></strong><button id="saveFiltered">Save filtered PNG ↓</button></figure>
 </section>
-<nav><button class="primary" id="brush">Brush · Add</button><button id="clear">Clear</button><button id="reset">Load phantom</button><button id="resample" disabled>New noise sample</button><small role="status" id="sample"></small></nav>
+<nav><button id="clear">Clear</button><button id="reset">Load phantom</button><button id="resample" disabled>New noise sample</button><small role="status" id="sample"></small></nav>
 <figure class="progress">
 <figcaption id="progressTitle">Iterative RMSE by pass</figcaption>
 <strong id="best"></strong>

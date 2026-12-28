@@ -1,6 +1,6 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
-const {phantom,reconstruct,filteredBackproject,rmse} = require('./app.js')
+const {stamp,phantom,reconstruct,filteredBackproject,rmse} = require('./app.js')
 test('blank image stays blank',()=>assert.equal(reconstruct(new Float64Array(64),8,5,90,2).rmse,0))
 test('every view conserves total intensity',()=>{
   const x=phantom(32), r=reconstruct(x,32,23,180,2)
@@ -91,4 +91,24 @@ test('each recorded error matches a separate run on the same noisy data',()=>{
 test('blank images have a flat zero error history',()=>{
   const r=reconstruct(new Float64Array(64),8,5,90,4)
   assert.deepEqual(r.passErrors,[0,0,0,0])
+})
+
+test('brush adds and erases the same disk around a pixel center',()=>{
+  const image=new Float64Array(16*16)
+  stamp(image,16,8.5,8.5,1)
+  assert.equal(image[8*16+8],1)
+  assert.equal(image[8*16+11],1)
+  assert.equal(image[8*16+12],0)
+  assert.equal(image[11*16+11],0)
+  stamp(image,16,8.5,8.5,0)
+  assert.ok(image.every(value=>value===0))
+})
+
+test('corner strokes stay inside the image without wrapping rows',()=>{
+  const image=new Float64Array(16*16)
+  stamp(image,16,.5,15.5,1)
+  assert.equal(image[15*16],1)
+  assert.equal(image[12*16],1)
+  assert.equal(image[14*16+15],0)
+  assert.equal(image[0],0)
 })

@@ -38,3 +38,13 @@ figure button {width:100%}
 #history i {background:#798fac;height:8px;border-radius:4px}
 #history .lowest {color:var(--accent)}
 #history .lowest i {background:currentColor}
+
+.surface {position:relative}
+#cursor {display:none;position:absolute;pointer-events:none;transform:translate(-50%,-50%);
+  width:calc(100% / 12);aspect-ratio:1;border-radius:50%;border:2px solid var(--accent);
+  box-shadow:0 0 0 1px black,inset 0 0 0 1px black}
+figure:focus-within #cursor {display:block}
+.controls {display:grid;gap:8px;margin-top:14px}
+.controls label {min-width:0}
+.controls input {display:block;margin:6px 0}
+.controls :focus-visible {outline:3px solid var(--accent);outline-offset:3px}

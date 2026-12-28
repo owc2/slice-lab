@@ -104,7 +104,13 @@ function reconstruct(image, n, views, span, iterations, noisePercent=0, seed=1) 
   return {pixels,data,width,rmse:error,passErrors}
 }
 
-if (typeof module !== 'undefined') module.exports = {phantom,reconstruct,filteredBackproject,rmse}
+function stamp(image,n,x,y,ink) {
+  for (let k=0;k<image.length;k++) {
+    if ((k%n+.5-x)**2+(Math.floor(k/n)+.5-y)**2<16) image[k]=ink
+  }
+}
+
+if (typeof module !== 'undefined') module.exports = {stamp,phantom,reconstruct,filteredBackproject,rmse}
 else {
   const $ = id => document.getElementById(id)
   const n = 96, source = $('source')
@@ -165,18 +171,32 @@ else {
     if (!scheduled) requestAnimationFrame(render)
     scheduled = true
   }
-  document.querySelectorAll('input').forEach(el=>el.oninput=update)
+  document.querySelectorAll('nav input').forEach(el=>el.oninput=update)
   source.onpointerdown = e => { source.setPointerCapture(e.pointerId); draw(e) }
   source.onpointermove = e => { if (source.hasPointerCapture(e.pointerId)) draw(e) }
   function draw(e) {
     const b = source.getBoundingClientRect()
     const x = (e.clientX-b.left)*n/b.width, y = (e.clientY-b.top)*n/b.height
-    for (let k=0;k<image.length;k++) {
-      if ((k%n+.5-x)**2+(Math.floor(k/n)+.5-y)**2<16) image[k]=ink
-    }
+    stamp(image,n,x,y,ink)
     update()
   }
-  $('brush').onclick = () => { ink=1-ink; $('brush').textContent='Brush · '+(ink?'Add':'Erase') }
+  function positionBrush() {
+    for (const axis of ['col','row']) {
+      $(axis+'Value').value = $(axis).value
+      $('cursor').style[axis==='col'?'left':'top'] = 100*($(axis).value-.5)/n+'%'
+    }
+  }
+  $('col').oninput = $('row').oninput = positionBrush
+  positionBrush()
+  $('stamp').onclick = () => {
+    stamp(image,n,$('col').value-.5,$('row').value-.5,ink)
+    update()
+  }
+  $('brush').onclick = () => {
+    ink=1-ink
+    $('brush').textContent='Brush · '+(ink?'Add':'Erase')
+    $('stamp').textContent=ink?'Add here':'Erase here'
+  }
   $('resample').onclick = () => { seed++; update() }
   $('reset').onclick = () => { image=phantom(n); seed=1; update() }
   $('clear').onclick = () => { image.fill(0); update() }
